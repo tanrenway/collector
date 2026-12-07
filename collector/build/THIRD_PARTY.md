@@ -1,6 +1,6 @@
-# Tanren Collector — third-party software
+# Tanrenway Bridge — third-party software
 
-Tanren Collector's own code is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`).
+Tanrenway Bridge's own code is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`).
 The Windows installer also contains the components below. Their full license texts are installed
 in the `THIRD_PARTY_LICENSES` folder next to `TanrenCollector.exe`. This file is a summary, not
 legal advice and not a replacement for those texts.

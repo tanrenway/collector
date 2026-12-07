@@ -20,7 +20,7 @@ from tanren_collector.storage import DPAPI, ENGINEERING_SEAL, Queue, load_config
 from tanren_collector.windows import FileLock, terminal_lock
 
 REPO = Path(__file__).resolve().parents[2]
-BASELINE_SHA256 = "265e218b27f212d38d2fd143443d895f515a648d5a19d294d2f1b27883a75bd3"
+BASELINE_SHA256 = "077146221061805f92d39bb3e52e4cbabbbf6c28e19d5e655cdc008a4d8f730d"
 
 
 def installer(engineering, source=None):
@@ -381,7 +381,8 @@ class ProfileTests(unittest.TestCase):
 
     def test_production_installer_configuration_matches_baseline(self):
         # Immutable baseline: the 4667d84 configuration with only the product renamed (to
-        # Tanren, then to tanrenway Bridge: display name, Start-menu group, old shortcuts removed
+        # Tanren, then to tanrenway Bridge, then to Tanrenway Bridge with a capital T: display name,
+        # Start-menu group, old shortcuts removed
         # on update); install folder, AppId, mutex, autostart value and executable unchanged.
         raw = (REPO / "collector/tests/fixtures/installer-baseline-bridge.iss").read_bytes()
         raw = raw.replace(b"\r\n", b"\n")

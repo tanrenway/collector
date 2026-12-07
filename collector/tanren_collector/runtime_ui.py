@@ -48,14 +48,14 @@ class RuntimePanel:
             window.content,
             self.text(
                 "Локальне відключення зупиняє v3. Старі підключення керуються окремо; "
-                "серверний доступ відкликається у Tanren.",
+                "серверний доступ відкликається у Tanrenway.",
                 "Local disconnect stops v3. Legacy connections are separate; "
-                "revoke server access in Tanren.",
+                "revoke server access in Tanrenway.",
             ),
         )
         self.button(
-            "Відкрити Tanren",
-            "Open Tanren",
+            "Відкрити Tanrenway",
+            "Open Tanrenway",
             lambda: webbrowser.open(ORIGIN + "/settings/collector"),
         )
         self.button(
@@ -125,7 +125,7 @@ class RuntimePanel:
         window.label(
             window.content,
             self.text(
-                "Після завершення черг підтвердіть v3 у браузері, потім увімкніть рахунок.",
+                "Після завершення черг підтвердьте v3 у браузері, потім увімкніть рахунок.",
                 "After draining, approve v3 handover in the browser, then enable this account.",
             ),
         )

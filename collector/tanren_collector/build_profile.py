@@ -21,7 +21,7 @@ class Identity:
 
 PRODUCTION = Identity(
     "production",
-    "tanrenway Bridge",
+    "Tanrenway Bridge",
     "TanrenCollector",
     "TanrenCollector",
     r"Local\TanrenCollector.Desktop",
@@ -29,7 +29,7 @@ PRODUCTION = Identity(
 )
 ENGINEERING = Identity(
     "engineering",
-    "tanrenway Bridge Engineering",
+    "Tanrenway Bridge Engineering",
     "TanrenCollectorEngineering",
     "TanrenCollectorEngineering",
     r"Local\TanrenCollector.Engineering.Desktop",

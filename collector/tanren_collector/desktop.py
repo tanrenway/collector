@@ -214,7 +214,7 @@ class Window:
                 child.destroy()
         bar = ttk.Frame(self.root, padding=(20, 14))
         bar.pack(fill="x")
-        ttk.Label(bar, text="↗  Tanren", style="Heading.TLabel").pack(side="left")
+        ttk.Label(bar, text="↗  Tanrenway", style="Heading.TLabel").pack(side="left")
         ttk.Label(bar, text="COLLECTOR", style="Muted.TLabel").pack(side="left", padx=16)
         body = ttk.Frame(self.root)
         body.pack(fill="both", expand=True)

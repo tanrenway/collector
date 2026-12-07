@@ -308,6 +308,9 @@ class LazyTerminal:
     def __init__(self, root, path, identity, factory=RawTerminal):
         self.root, self.path, self.identity_value, self.factory = root, path, identity, factory
         self.terminal = self.lock = None
+        # Server clock evidence (K61): requested before connect(), kept after the read closes.
+        self.measure_clock = False
+        self.clock_evidence = []
 
     def connect(self):
         try:
@@ -316,6 +319,8 @@ class LazyTerminal:
             raise RuntimeError("TERMINAL_BUSY") from None
         try:
             self.terminal = self.factory(self.path, self.identity_value)
+            self.terminal.measure_clock = self.measure_clock
+            self.clock_evidence = []
             self.terminal.connect()
         except Exception:
             self.close()
@@ -323,7 +328,9 @@ class LazyTerminal:
 
     def read(self, start, end):
         try:
-            return self.terminal.read(start, end)
+            records = self.terminal.read(start, end)
+            self.clock_evidence = list(getattr(self.terminal, "clock_evidence", None) or [])
+            return records
         finally:
             self.close()  # Delivery/status never retain a terminal lock or native connection.
 

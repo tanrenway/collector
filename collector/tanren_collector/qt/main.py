@@ -125,7 +125,7 @@ def main(background=False):
         window.raise_()
         window.requestActivate()
 
-    open_action = menu.addAction("Open Tanren", show)
+    open_action = menu.addAction("Open Tanrenway Bridge", show)
     refresh_action = menu.addAction("Refresh", lambda: bridge.send("refresh", {}))
     pause_action = menu.addAction("Pause", lambda: bridge.send("pauseAll", {"paused": True}))
     resume_action = menu.addAction("Resume", lambda: bridge.send("pauseAll", {"paused": False}))
