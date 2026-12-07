@@ -1,13 +1,13 @@
-# tanrenway Bridge
+# Tanrenway Bridge
 
-tanrenway Bridge (formerly Tanren Collector) is a small Windows app that reads your trades from a
-MetaTrader 5 terminal on your computer and sends them to your [tanrenway](https://tanrenway.com)
+Tanrenway Bridge (formerly Tanren Collector) is a small Windows app that reads your trades from a
+MetaTrader 5 terminal on your computer and sends them to your [Tanrenway](https://tanrenway.com)
 trader's workspace.
 
 - **Read-only.** It reads account and deal history through the official MetaTrader 5 Python
   package. It never opens, changes or closes positions.
 - **Your MT5 password stays on your computer.** Bridge talks to a terminal you are already
-  signed in to. It connects to tanrenway with its own device credential, stored with Windows DPAPI.
+  signed in to. It connects to Tanrenway with its own device credential, stored with Windows DPAPI.
 - **Open and verifiable.** The installer is built from this repository by GitHub Actions and
   published with a signed build attestation.
 
@@ -50,7 +50,7 @@ QT_QPA_PLATFORM=offscreen PYTHONPATH=collector pytest collector/tests
 
 A release is made only by pushing a `vX.Y.Z` tag that equals `collector/tanren_collector/__init__.py`
 `__version__`. The workflow builds, tests, attests and publishes an immutable GitHub Release after a
-maintainer approves it. Tanren's server then fetches that release, verifies the attestation and the
+maintainer approves it. Tanrenway's server then fetches that release, verifies the attestation and the
 checksum, and only then offers it on the website and to the in-app updater.
 
 ## Security
@@ -60,7 +60,7 @@ Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components are listed
-in [collector/build/THIRD_PARTY.md](collector/build/THIRD_PARTY.md). The Tanren name and logo are
+in [collector/build/THIRD_PARTY.md](collector/build/THIRD_PARTY.md). The Tanrenway name and logo are
 not covered by the license; see [TRADEMARKS.md](TRADEMARKS.md).
 
 MetaTrader is a registered trademark of MetaQuotes Ltd. This project is not affiliated with or

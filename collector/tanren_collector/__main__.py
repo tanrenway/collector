@@ -64,7 +64,7 @@ def cycle(queue, terminal, api, config, full=False, replay_requested=False):
 def main():
     if current() == ENGINEERING:
         raise RuntimeError("ENGINEERING_DESKTOP_ONLY")
-    parser = argparse.ArgumentParser(description="Tanren read-only MT5 Collector")
+    parser = argparse.ArgumentParser(description="Tanrenway Bridge: read-only MT5 sync")
     parser.add_argument("command", choices=["configure", "run"])
     parser.add_argument(
         "--directory", default=str(Path(os.environ.get("LOCALAPPDATA", ".")) / "TanrenCollector")
@@ -84,7 +84,7 @@ def main():
             raise RuntimeError(
                 "Use a separate directory for another binding; do not relabel a queue"
             )
-        origin = input("Tanren HTTPS origin: ").strip()
+        origin = input("Tanrenway HTTPS origin: ").strip()
         token = getpass.getpass("One-time displayed Collector token: ").strip()
         Api(origin, token)
         identity = json.loads(

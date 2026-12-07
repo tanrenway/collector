@@ -22,8 +22,8 @@ PAIRS = {
         "Локальний шлях недоступний",
     ),
     "pairBeforeRegister": (
-        "Connect this computer to tanrenway first.",
-        "Спершу підключіть цей комп’ютер до tanrenway.",
+        "Connect this computer to Tanrenway first.",
+        "Спершу підключіть цей комп’ютер до Tanrenway.",
     ),
     "registrationHint": (
         "Check the account details before adding it.",
@@ -80,8 +80,8 @@ PAIRS = {
         "Перевірити підключення знову",
     ),
     "readyHint": (
-        "Your MetaTrader 5 trades go to your tanrenway journal automatically.",
-        "Угоди з MetaTrader 5 автоматично потрапляють у ваш журнал tanrenway.",
+        "Your MetaTrader 5 trades go to your Tanrenway journal automatically.",
+        "Угоди з MetaTrader 5 автоматично потрапляють у ваш журнал Tanrenway.",
     ),
     "terminalHelp": (
         "Open MetaTrader 5 and sign in to this account. Bridge never changes your login.",
@@ -94,29 +94,29 @@ PAIRS = {
         "нічого не видалено.",
     ),
     "networkHelp": (
-        "No connection to tanrenway. Bridge will retry on its own, and your data is safe.",
-        "Немає зв’язку з tanrenway. Bridge спробує ще раз сам, ваші дані в безпеці.",
+        "No connection to Tanrenway. Bridge will retry on its own, and your data is safe.",
+        "Немає зв’язку з Tanrenway. Bridge спробує ще раз сам, ваші дані в безпеці.",
     ),
     "authHelp": (
         (
-            "This computer lost access to your tanrenway account (unlinked on the site or the "
+            "This computer lost access to your Tanrenway account (unlinked on the site or the "
             "sign-in expired). Your journal is safe. Pair again with a new code from the Bridge "
             "page on the site."
         ),
         (
-            "Цей комп’ютер утратив доступ до акаунта tanrenway (його відв’язали на сайті або вхід "
+            "Цей комп’ютер утратив доступ до акаунта Tanrenway (його відв’язали на сайті або вхід "
             "застарів). Журнал у безпеці. Підключіть комп’ютер знову з новим кодом зі сторінки "
             "Bridge на сайті."
         ),
     ),
     "conflictHelp": (
         (
-            "This MT5 account is already linked to another tanrenway account or computer. Nothing "
-            "changed. Check which tanrenway account you are signed in to."
+            "This MT5 account is already linked to another Tanrenway account or computer. Nothing "
+            "changed. Check which Tanrenway account you are signed in to."
         ),
         (
-            "Цей рахунок MT5 уже прив’язано до іншого акаунта tanrenway чи комп’ютера. Нічого не "
-            "змінено. Перевірте, в який акаунт tanrenway ви увійшли."
+            "Цей рахунок MT5 уже прив’язано до іншого акаунта Tanrenway чи комп’ютера. Нічого не "
+            "змінено. Перевірте, в який акаунт Tanrenway ви увійшли."
         ),
     ),
     "scopeHelp": (
@@ -189,8 +189,8 @@ PAIRS = {
         "Цей комп’ютер підключено заново. Зверніться до підтримки, щоб нічого не втратити.",
     ),
     "reviewAccess": (
-        "Manage access in tanrenway",
-        "Керувати доступом у tanrenway",
+        "Manage access in Tanrenway",
+        "Керувати доступом у Tanrenway",
     ),
     "loading": (
         "Working…",
@@ -205,8 +205,8 @@ PAIRS = {
         "Наступна спроба за (секунд)",
     ),
     "expiresHint": (
-        "Code expired? Create a new one on the tanrenway site.",
-        "Код уже не діє? Створіть новий на сайті tanrenway.",
+        "Code expired? Create a new one on the Tanrenway site.",
+        "Код уже не діє? Створіть новий на сайті Tanrenway.",
     ),
     "scheduled": (
         "Scheduled; waiting for updated status",
@@ -257,8 +257,8 @@ PAIRS = {
         "Підключіть Bridge",
     ),
     "pairHint": (
-        "Create a code in tanrenway Web, then compare the verification phrase in your browser.",
-        "Створіть код у tanrenway Web, а потім звірте фразу підтвердження у браузері.",
+        "Create a code in Tanrenway Web, then compare the verification phrase in your browser.",
+        "Створіть код у Tanrenway Web, а потім звірте фразу підтвердження у браузері.",
     ),
     "deviceName": (
         "Device name",
@@ -273,8 +273,8 @@ PAIRS = {
         "Підключити пристрій",
     ),
     "browser": (
-        "Open tanrenway",
-        "Відкрити tanrenway",
+        "Open Tanrenway",
+        "Відкрити Tanrenway",
     ),
     "phrase": (
         "Verification phrase",
@@ -367,8 +367,8 @@ PAIRS = {
         "Не підключено",
     ),
     "claiming": (
-        "Contacting tanrenway",
-        "З’єднання з tanrenway",
+        "Contacting Tanrenway",
+        "З’єднання з Tanrenway",
     ),
     "awaiting_browser_confirmation": (
         "Waiting for browser confirmation",
@@ -415,18 +415,18 @@ PAIRS = {
         "Потребує уваги",
     ),
     "needs_review": (
-        "Some trades need checking on the tanrenway site.",
-        "Деякі угоди потрібно перевірити на сайті tanrenway.",
+        "Some trades need checking on the Tanrenway site.",
+        "Деякі угоди потрібно перевірити на сайті Tanrenway.",
     ),
     "quarantined": (
-        "tanrenway did not accept some data. It is kept on this PC. Open Account details "
+        "Tanrenway did not accept some data. It is kept on this PC. Open Account details "
         "to send it again.",
-        "tanrenway не прийняв частину даних. Вони збережені на цьому ПК. Відкрийте "
+        "Tanrenway не прийняв частину даних. Вони збережені на цьому ПК. Відкрийте "
         "«Деталі рахунку», щоб надіслати їх ще раз.",
     ),
     "quarantineTitle": (
-        "Data tanrenway did not accept",
-        "Дані, які tanrenway не прийняв",
+        "Data Tanrenway did not accept",
+        "Дані, які Tanrenway не прийняв",
     ),
     "quarantineHint": (
         "Bridge keeps this data on this PC and keeps syncing everything else. Send it again "
@@ -447,28 +447,28 @@ PAIRS = {
         "Пошкоджені на цьому ПК",
     ),
     "rejectServerFailing": (
-        "tanrenway could not accept them for over a day",
-        "tanrenway не міг їх прийняти понад добу",
+        "Tanrenway could not accept them for over a day",
+        "Tanrenway не міг їх прийняти понад добу",
     ),
     "rejectTooLarge": (
         "Too large to send",
         "Завеликі для надсилання",
     ),
     "rejectConflict": (
-        "Differ from data already on tanrenway",
-        "Відрізняються від даних, які вже є в tanrenway",
+        "Differ from data already on Tanrenway",
+        "Відрізняються від даних, які вже є в Tanrenway",
     ),
     "rejectOutOfDate": (
         "The sync they belonged to has ended",
         "Синхронізація, до якої вони належали, уже завершилася",
     ),
     "rejectUnreadable": (
-        "tanrenway could not read them",
-        "tanrenway не зміг їх прочитати",
+        "Tanrenway could not read them",
+        "Tanrenway не зміг їх прочитати",
     ),
     "rejectOther": (
-        "Not accepted by tanrenway",
-        "tanrenway їх не прийняв",
+        "Not accepted by Tanrenway",
+        "Tanrenway їх не прийняв",
     ),
     "account_suspended": (
         "Account suspended",
@@ -479,15 +479,15 @@ PAIRS = {
         "Акаунт призупинено",
     ),
     "suspendedHelp": (
-        "Your tanrenway account is suspended, so syncing is paused. Your data stays on this PC "
+        "Your Tanrenway account is suspended, so syncing is paused. Your data stays on this PC "
         "and is sent once the account is active again. You do not need to pair again.",
-        "Ваш акаунт tanrenway призупинено, тому синхронізацію зупинено. Дані залишаються на "
+        "Ваш акаунт Tanrenway призупинено, тому синхронізацію зупинено. Дані залишаються на "
         "цьому ПК і будуть надіслані, щойно акаунт знову стане активним. Повторно підключати "
         "комп’ютер не потрібно.",
     ),
     "activity_accounts_account_suspended": (
-        "Sync paused: tanrenway account suspended",
-        "Синхронізацію зупинено: акаунт tanrenway призупинено",
+        "Sync paused: Tanrenway account suspended",
+        "Синхронізацію зупинено: акаунт Tanrenway призупинено",
     ),
     "partial": (
         "Partly updated",
@@ -518,8 +518,8 @@ PAIRS = {
         "Оновлення всієї історії",
     ),
     "forceHint": (
-        "Requested on the tanrenway site. Bridge is re-reading this account’s history.",
-        "Запитано на сайті tanrenway. Bridge заново читає історію цього рахунку.",
+        "Requested on the Tanrenway site. Bridge is re-reading this account’s history.",
+        "Запитано на сайті Tanrenway. Bridge заново читає історію цього рахунку.",
     ),
     "pause": (
         "Pause",
@@ -564,7 +564,7 @@ PAIRS = {
         "Сховати параметри",
     ),
     "registrationDenied": (
-        "This computer is not allowed to add accounts. In tanrenway Web open "
+        "This computer is not allowed to add accounts. In Tanrenway Web open "
         "Bridge, choose this computer and select Allow account registration.",
         "Цьому комп’ютеру не дозволено додавати рахунки. На сайті відкрийте "
         "Bridge, виберіть цей комп’ютер і натисніть «Дозволити реєстрацію "
@@ -591,8 +591,8 @@ PAIRS = {
         "Пропфірма або брокер",
     ),
     "howAdd": (
-        "Bridge adds the account to tanrenway for you; any name works.",
-        "Bridge сам додасть рахунок у tanrenway; назва може бути будь-яка.",
+        "Bridge adds the account to Tanrenway for you; any name works.",
+        "Bridge сам додасть рахунок у Tanrenway; назва може бути будь-яка.",
     ),
     "chartsHint": (
         "Automatic charts are a separate option in the account settings on the site.",
@@ -690,16 +690,16 @@ PAIRS = {
         "Підтверджую перехід лише цього рахунку.",
     ),
     "awaiting_confirmation": (
-        "Review and confirm drain",
-        "Перевірте та підтвердіть доставку",
+        "Review and confirm delivery",
+        "Перевірте й підтвердьте доставку",
     ),
     "draining": (
-        "Draining legacy data",
+        "Delivering earlier data",
         "Доставка старих даних",
     ),
     "waiting_for_legacy_turns": (
-        "Waiting for legacy workers",
-        "Очікування старих worker-процесів",
+        "Waiting for earlier processes to finish",
+        "Чекаємо, доки завершаться попередні процеси",
     ),
     "blocked": (
         "Review required; queues kept",
@@ -794,8 +794,8 @@ PAIRS = {
         "Вибрано",
     ),
     "deviceHint": (
-        "This computer sends your MetaTrader 5 trades to tanrenway.",
-        "Цей комп’ютер надсилає ваші угоди з MetaTrader 5 у tanrenway.",
+        "This computer sends your MetaTrader 5 trades to Tanrenway.",
+        "Цей комп’ютер надсилає ваші угоди з MetaTrader 5 у Tanrenway.",
     ),
     "language": (
         "Language",
@@ -971,8 +971,8 @@ PAIRS = {
         "Цей комп’ютер не підключено",
     ),
     "overviewNoDeviceHint": (
-        "Connect it to tanrenway to start syncing your trades.",
-        "Підключіть його до tanrenway, щоб почати синхронізацію угод.",
+        "Connect it to Tanrenway to start syncing your trades.",
+        "Підключіть його до Tanrenway, щоб почати синхронізацію угод.",
     ),
     "overviewEmpty": (
         "Add your first account",
@@ -995,8 +995,8 @@ PAIRS = {
         "Перевірте підключення до інтернету.",
     ),
     "helpStepAccess": (
-        "On the tanrenway site, check that this computer still has access.",
-        "На сайті tanrenway перевірте, чи цей комп’ютер досі має доступ.",
+        "On the Tanrenway site, check that this computer still has access.",
+        "На сайті Tanrenway перевірте, чи цей комп’ютер досі має доступ.",
     ),
     "exportTitle": (
         "Need more help?",
@@ -1007,8 +1007,8 @@ PAIRS = {
         "Дані для підтримки",
     ),
     "activity_device_paired": (
-        "This computer connected to tanrenway",
-        "Комп’ютер підключено до tanrenway",
+        "This computer connected to Tanrenway",
+        "Комп’ютер підключено до Tanrenway",
     ),
     "activity_device_awaiting_browser_confirmation": (
         "Waiting for your confirmation in the browser",

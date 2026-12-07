@@ -40,11 +40,12 @@ class V2Api(Api):
         } or bool(re.fullmatch(re.escape(PREFIX) + r"/(?:jobs|sync-jobs)/[0-9a-f-]{36}", path))
 
 
-def batches(identity, records, start, end, sync_id=None):
+def batches(identity, records, start, end, sync_id=None, server_clock=None):
     """Only the LAST fragment certifies the window; send immutable fragments FIFO.
 
     Earlier fragments carry zero-length coverage at start, preventing premature server force-sync
     completion. All records are retained; no density-based truncation. Empty windows still get ACKs.
+    `server_clock` ({"offset", "measured_at"}, K61) goes on the last fragment only, when measured.
     """
     template = {
         "protocol": "mt5-v2",
@@ -54,22 +55,24 @@ def batches(identity, records, start, end, sync_id=None):
         "collector_version": VERSION,
         "sync_job_id": sync_id,
     }
-    fragments, current = [], []
+    # Encoded sizes add up: an empty fragment plus each record plus a comma between records (same
+    # separators and key order), so each record is encoded once instead of re-encoding the whole
+    # fragment per record (quadratic for replays under Wine; sync audit A17). Same fragments.
+    empty = len(encoded({**template, "batch_id": str(uuid.uuid4()), "records": []}))
+    fragments, current, size = [], [], empty
     for record in records:
-        candidate = {**template, "batch_id": str(uuid.uuid4()), "records": current + [record]}
-        if len(current) >= 500 or len(encoded(candidate)) > 1_400_000:
+        width = len(encoded(record))
+        if len(current) >= 500 or size + width + (1 if current else 0) > 1_400_000:
             if not current:
                 raise RuntimeError("SOURCE_RECORD_TOO_LARGE")
             fragments.append(current)
-            current = []
+            current, size = [], empty
+        size += width + (1 if current else 0)
         current.append(record)
-        if (
-            len(encoded({**template, "batch_id": str(uuid.uuid4()), "records": current}))
-            > 1_400_000
-        ):
+        if size > 1_400_000:
             raise RuntimeError("SOURCE_RECORD_TOO_LARGE")
     fragments.append(current)
-    return [
+    bodies = [
         {
             **template,
             "batch_id": str(uuid.uuid4()),
@@ -78,3 +81,6 @@ def batches(identity, records, start, end, sync_id=None):
         }
         for index, part in enumerate(fragments)
     ]
+    if server_clock is not None:
+        bodies[-1]["server_clock"] = server_clock
+    return bodies

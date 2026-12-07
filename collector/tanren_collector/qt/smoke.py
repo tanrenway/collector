@@ -289,7 +289,7 @@ def exercise(app, engine, window, bridge, service, directory=None):
         raise AssertionError("Requeue failed")
     if named("quarantineCard").property("visible"):
         raise AssertionError("Quarantine card stayed after requeue")
-    # Suspended tanrenway account (403 ACCOUNT_SUSPENDED): paused, queue kept, no "pair again".
+    # Suspended Tanrenway account (403 ACCOUNT_SUSPENDED): paused, queue kept, no "pair again".
     state = json.loads(json.dumps(fixture()))
     state["accounts"][0].update(stage="account_suspended", error="ACCOUNT_SUSPENDED", pending=3)
     bridge.updateState(state)

@@ -121,12 +121,11 @@ ApplicationWindow {
                 RowLayout {
                     Layout.topMargin: 14; Layout.bottomMargin: 26; spacing: 10
                     Image { source: ui.mark(ui.colors.muted,ui.colors.accent,ui.colors.sessionLondon); sourceSize.width: 72; sourceSize.height: 42; Layout.preferredWidth: 36; Layout.preferredHeight: 21; Accessible.ignored: true }
-                    // The product logo as on the site: "Tanren" with a small raised amber "way".
-                    Row {
-                        visible: !root.compact; spacing: 2
-                        Accessible.role: Accessible.StaticText; Accessible.name: "tanrenway"
-                        C.Copy { text: "Tanren"; size: 19; font.weight: Font.DemiBold; wrapMode: Text.NoWrap; Accessible.ignored: true }
-                        C.Copy { text: "way"; size: 9; font.weight: Font.Medium; color: ui.colors.sessionLondon; wrapMode: Text.NoWrap; topPadding: 1; Accessible.ignored: true }
+                    // The product logo as on the site: one word, "Tanrenway" with a capital T (owner notes
+                    // 2026-12-04 and 2026-12-06); the amber stays in the mark's sun.
+                    C.Copy {
+                        visible: !root.compact; text: "Tanrenway"; size: 19; font.weight: Font.DemiBold; wrapMode: Text.NoWrap
+                        Accessible.role: Accessible.StaticText; Accessible.name: "Tanrenway"
                     }
                 }
                 Repeater {
@@ -158,7 +157,7 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 70; color: ui.colors.canvas
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 28; anchors.rightMargin: 28
-                    ColumnLayout { spacing: 3; C.Copy { text: "tanrenway Bridge"; size: 15; font.weight: Font.DemiBold } C.Copy { text: root.t("workspaceHint"); secondary: true; size: 11 } }
+                    ColumnLayout { spacing: 3; C.Copy { text: "Tanrenway Bridge"; size: 15; font.weight: Font.DemiBold } C.Copy { text: root.t("workspaceHint"); secondary: true; size: 11 } }
                     Item { Layout.fillWidth: true }
                     C.Badge { visible: ui.synthetic; Layout.minimumWidth: 0; Layout.maximumWidth: root.compact ? 150 : implicitWidth; label: root.t("syntheticPreview"); kind: "warning" }
                     C.Action { objectName: "browserButton"; text: root.compact ? "" : root.t("browser"); iconName: "external"; onClicked: ui.openBrowser() }

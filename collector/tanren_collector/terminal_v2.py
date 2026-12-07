@@ -1,6 +1,7 @@
 """MT5 v2 read allowlist. Sequential per-process IPC, no login/trade/modify calls."""
 
 import math
+import time
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Context, Decimal, InvalidOperation
 
@@ -139,6 +140,46 @@ def reference(value, field, issues):
     return None
 
 
+# Broker server clock evidence (K61, sync audit A16). Live ticks of these symbols, ONLY when they
+# are already in the trader's Market Watch (the Bridge never adds symbols to the trader's terminal),
+# read at the start and again at the end of a read: a tick counts only when it moved in between
+# (a closed or idle market says nothing about the clock). Same rule as the web sync node.
+CLOCK_GROUPS = ("*EURUSD*", "*GBPUSD*", "*USDJPY*", "*XAUUSD*", "*BTCUSD*", "*ETHUSD*", "*US30*")
+CLOCK_SYMBOLS = 8  # at most this many symbols are sampled
+CLOCK_GAP = 2.0  # seconds between the two tick reads, at least
+CLOCK_STEP = 900
+CLOCK_TOLERANCE = 120  # seconds a corrected tick may be off a 15-minute step
+CLOCK_SAMPLES = 2  # distinct symbols that must agree
+MAX_CLOCK = 14 * 3600
+FX_MODES = (0, 5)  # SYMBOL_CALC_MODE forex and forex without leverage: margin currency = base
+CONVERSION_SYMBOLS = 8
+
+
+def server_offset(deltas, skew):
+    """The broker server clock offset (seconds, 15-minute steps) or None.
+
+    `deltas` are (moved tick time - this PC's UTC) in seconds, `skew` how far this PC's clock is
+    behind Tanrenway's (server time - PC time, from the capture lease). Every corrected delta must
+    land within CLOCK_TOLERANCE of a step and at least CLOCK_SAMPLES of them must give one step."""
+    steps = []
+    for delta in deltas:
+        corrected = delta - skew
+        rounded = int(round(corrected / CLOCK_STEP) * CLOCK_STEP)
+        if abs(corrected - rounded) > CLOCK_TOLERANCE or abs(rounded) > MAX_CLOCK:
+            return None
+        steps.append(rounded)
+    if len(steps) >= CLOCK_SAMPLES and len(set(steps)) == 1:
+        return steps[0]
+    return None
+
+
+def positive_text(value):
+    try:
+        return value if value is not None and Decimal(value) > 0 else None
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+
+
 # Per record kind: which observation fields are live values (everything else is a trade fact).
 # An open position's price_open is the terminal's average on a netting account (deals stay facts).
 LIVE_FIELDS = {
@@ -229,6 +270,11 @@ def observation(kind, row, issues=None):
 
 
 class RawTerminal(Terminal):
+    # Set by the caller before connect(): measure the server clock during the next read. The web
+    # sync node measures it itself (adding symbols to its own terminal), so it stays off there.
+    measure_clock = False
+    sleep = staticmethod(time.sleep)
+
     def connect(self):
         initialize_readonly(self.api, self.path, timeout=10000)
         if self.expected is not None:
@@ -366,10 +412,153 @@ class RawTerminal(Terminal):
         self.verify()
         return low.replace(hour=0, minute=0, second=0, microsecond=0), True
 
+    def watch(self, names):
+        """Hook: make sure the terminal streams quotes for these symbols. The Bridge never changes
+        the trader's Market Watch, so here it does nothing (the web sync node overrides it)."""
+        return False
+
+    def clock_ticks(self):
+        """{symbol: latest tick time_msc} of clock symbols already in Market Watch; {} if none."""
+        listing = getattr(self.api, "symbols_get", None)
+        tick = getattr(self.api, "symbol_info_tick", None)
+        found = {}
+        if listing is None or tick is None:
+            return found
+        for group in CLOCK_GROUPS:
+            try:
+                symbols = [s for s in (listing(group=group) or ()) if getattr(s, "visible", False)]
+                for symbol in symbols[:2]:
+                    if len(found) >= CLOCK_SYMBOLS or symbol.name in found:
+                        continue
+                    latest = tick(symbol.name)
+                    if latest is not None and getattr(latest, "time_msc", 0):
+                        found[symbol.name] = int(latest.time_msc)
+            except Exception:  # noqa: BLE001, S112 - clock evidence is optional; never fails a read
+                continue
+        return found
+
+    def moved_ticks(self, first, started):
+        """(tick time - this PC's UTC) in seconds for each clock symbol whose tick moved."""
+        if not first:
+            return []
+        wait = CLOCK_GAP - (time.monotonic() - started)
+        if wait > 0:
+            self.sleep(wait)
+        deltas = []
+        for name, before in first.items():
+            try:
+                latest = self.api.symbol_info_tick(name)
+            except Exception:  # noqa: BLE001, S112 - clock evidence is optional
+                continue
+            moved = int(getattr(latest, "time_msc", 0) or 0) if latest is not None else 0
+            if moved > before:
+                deltas.append(moved / 1000 - time.time())
+        return deltas
+
+    def conversion_symbols(self, specs, account):
+        """Symbols that price a traded symbol's profit currency in the account currency (EURGBP on
+        a USD account: GBPUSD or USDGBP), so the calculator can offer the MT5 rate. Only symbols the
+        broker lists; none is guessed. A traded pair of the two currencies (USDJPY) is enough."""
+        listing = getattr(self.api, "symbols_get", None)
+        if listing is None:
+            return []
+
+        def pair(spec):
+            base = getattr(spec, "currency_base", None) or getattr(spec, "currency_margin", None)
+            return {base, getattr(spec, "currency_profit", None)}
+
+        wanted = sorted(
+            {
+                spec.currency_profit
+                for spec in specs.values()
+                if isinstance(getattr(spec, "currency_profit", None), str)
+                and len(spec.currency_profit) == 3
+                and spec.currency_profit != account
+            }
+        )
+        names = []
+        for currency in wanted:
+            if any(
+                getattr(spec, "trade_calc_mode", None) in FX_MODES
+                and pair(spec) == {currency, account}
+                for spec in specs.values()
+            ):
+                continue
+            best = None
+            for group in (f"*{currency}{account}*", f"*{account}{currency}*"):
+                try:
+                    found = listing(group=group) or ()
+                except Exception:  # noqa: BLE001, S112 - optional; never fails a read
+                    continue
+                for symbol in found:
+                    if (
+                        getattr(symbol, "trade_calc_mode", None) not in FX_MODES
+                        or pair(symbol) != {currency, account}
+                        or symbol.name in specs
+                    ):
+                        continue
+                    key = (not getattr(symbol, "visible", False), len(symbol.name), symbol.name)
+                    if best is None or key < best:
+                        best = key
+            if best is not None and best[2] not in names:
+                names.append(best[2])
+        return names[:CONVERSION_SYMBOLS]
+
+    @staticmethod
+    def quote(spec, issues):
+        """The latest bid/ask the terminal holds and its time on the server wall clock; {} when the
+        terminal has no quote (a value it cannot give exactly stays out: unknown, never 0)."""
+        milliseconds = int(getattr(spec, "time_msc", 0) or 0)
+        milliseconds = milliseconds or int(getattr(spec, "time", 0) or 0) * 1000
+        if milliseconds <= 0:
+            return {}
+        bid = positive_text(measured(getattr(spec, "bid", None), "symbol.bid", issues))
+        ask = positive_text(measured(getattr(spec, "ask", None), "symbol.ask", issues))
+        if bid is None and ask is None:
+            return {}
+        return {
+            k: v
+            for k, v in (("bid", bid), ("ask", ask), ("quote_time", timestamp(milliseconds)))
+            if v is not None
+        }
+
+    def symbol_record(self, symbol, spec, observed, issues):
+        record = {
+            "kind": "symbol",
+            "time": observed,
+            "symbol": symbol,
+            "digits": spec.digits,
+            "profit_currency": spec.currency_profit,
+            "margin_currency": spec.currency_margin,
+            "calculation_mode": spec.trade_calc_mode,
+            "point": reference(getattr(spec, "point", None), "symbol.point", issues),
+            "tick_size": reference(
+                getattr(spec, "trade_tick_size", None), "symbol.tick_size", issues
+            ),
+            # Recomputed from current exchange rates on every tick: a live value.
+            "tick_value": measured(
+                getattr(spec, "trade_tick_value", None), "symbol.tick_value", issues
+            ),
+            "contract_size": reference(
+                getattr(spec, "trade_contract_size", None), "symbol.contract_size", issues
+            ),
+        }
+        # K61, optional: the broker's lot limits (server-configured, exact or unknown) and the
+        # latest quote. Unknown values are left out, so an older server never sees an empty field.
+        for field in ("volume_step", "volume_min", "volume_max"):
+            value = positive_text(reference(getattr(spec, field, None), "symbol." + field, issues))
+            if value is not None:
+                record[field] = value
+        record.update(self.quote(spec, issues))
+        return record
+
     def read(self, start, end):
         self.verify()
         # Normalized or unknown live/reference values of this read: (field, reason), no values.
         self.issues = issues = []
+        self.clock_evidence = []
+        clock_started = time.monotonic()
+        clock_first = self.clock_ticks() if self.measure_clock else {}
         result = []
         for kind, name, args in (
             ("deal", "history_deals_get", (start, end)),
@@ -400,32 +589,28 @@ class RawTerminal(Terminal):
                 },
             }
         )
+        specs = {}
         for symbol in sorted({row["symbol"] for row in result if row.get("symbol")}):
             spec = self.api.symbol_info(symbol)
             if spec is None:
                 raise RuntimeError("SYMBOL_SPECIFICATION_UNAVAILABLE")
-            result.append(
-                {
-                    "kind": "symbol",
-                    "time": observed,
-                    "symbol": symbol,
-                    "digits": spec.digits,
-                    "profit_currency": spec.currency_profit,
-                    "margin_currency": spec.currency_margin,
-                    "calculation_mode": spec.trade_calc_mode,
-                    "point": reference(getattr(spec, "point", None), "symbol.point", issues),
-                    "tick_size": reference(
-                        getattr(spec, "trade_tick_size", None), "symbol.tick_size", issues
-                    ),
-                    # Recomputed from current exchange rates on every tick: a live value.
-                    "tick_value": measured(
-                        getattr(spec, "trade_tick_value", None), "symbol.tick_value", issues
-                    ),
-                    "contract_size": reference(
-                        getattr(spec, "trade_contract_size", None), "symbol.contract_size", issues
-                    ),
-                }
-            )
+            specs[symbol] = spec
+        # Optional conversion symbols: one that cannot be read is skipped, never a failed read.
+        extra = self.conversion_symbols(specs, info.currency)
+        quoted = [
+            name
+            for name, spec in specs.items()
+            if getattr(spec, "currency_profit", None) != info.currency
+        ] + extra
+        refresh = self.watch(quoted)
+        for name in extra + (quoted if refresh else []):
+            spec = self.api.symbol_info(name)
+            if spec is not None:
+                specs[name] = spec
+        for symbol in sorted(specs):
+            result.append(self.symbol_record(symbol, specs[symbol], observed, issues))
+        if clock_first:
+            self.clock_evidence = self.moved_ticks(clock_first, clock_started)
         self.verify()
         # Across all reads of this terminal object (a sync job may read several windows).
         counts = getattr(self, "issue_counts", None)

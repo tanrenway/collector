@@ -7,9 +7,16 @@ from datetime import UTC, datetime, timedelta
 
 from .protocol import PREFIX, VERSION, V2Api, batches
 from .rotation import refresh
+from .terminal_v2 import server_offset
 
 # Seconds between routine MT5 reads. Manual and server-requested syncs do not wait for it.
 CAPTURE_INTERVAL = 300
+# Broker server clock (K61, sync audit A16): measured at most hourly, retried after 15 minutes when
+# no live market gave evidence. It needs this PC's clock error, measured against Tanrenway's own
+# time at the last capture lease (AccountSync, "clock_skew"); without a recent one nothing is sent.
+CLOCK_EVERY = 3600
+CLOCK_RETRY = 900
+SKEW_VALID = 86400
 
 
 def stamp(value):
@@ -24,7 +31,7 @@ def safe_error(exc):
         return "QUEUE_CAPACITY_REACHED"
     code = str(exc)
     if code == "SYNC_PAUSED_HTTP_403" and getattr(exc, "server_code", None) == "ACCOUNT_SUSPENDED":
-        # The owner's tanrenway account is suspended: pause and keep the queue; never "pair again".
+        # The owner's Tanrenway account is suspended: pause and keep the queue; never "pair again".
         return "ACCOUNT_SUSPENDED"
     # Arbitrary exception messages/paths, bridge last_error and HTTP bodies are NEVER diagnostics.
     known = {
@@ -103,6 +110,26 @@ class Engine:
         self.store, self.terminal, self.factory = store, terminal, api_factory
         self.now = clock or (lambda: datetime.now(UTC))
 
+    def clock_skew(self, now):
+        """Tanrenway time minus this PC's time (seconds) from a recent capture lease, or None."""
+        value = self.store.get("clock_skew")
+        try:
+            seconds, at = float(value["seconds"]), float(value["at"])
+        except (TypeError, KeyError, ValueError):
+            return None
+        if abs(now.timestamp() - at) > SKEW_VALID or abs(seconds) > SKEW_VALID:
+            return None
+        return seconds
+
+    def server_clock(self, now, skew):
+        """{"offset", "measured_at"} from the read's clock evidence, or None."""
+        deltas = getattr(self.terminal, "clock_evidence", None) or []
+        offset = server_offset(deltas, skew) if deltas else None
+        if offset is None:
+            return None
+        measured = now + timedelta(seconds=skew)
+        return {"offset": offset, "measured_at": measured.astimezone(UTC).isoformat()}
+
     def capture(self, config):
         db = self.store
         now = self.now()
@@ -126,6 +153,9 @@ class Engine:
             and now.timestamp() - db.get("last_capture", 0) < CAPTURE_INTERVAL
         ):
             return
+        skew = self.clock_skew(now)
+        measure = skew is not None and now.timestamp() >= db.get("clock_after", 0)
+        self.terminal.measure_clock = measure
         self.terminal.connect()
         self.terminal.verify()
         if not db.get("available_start"):
@@ -177,9 +207,15 @@ class Engine:
                 raise RuntimeError("SOURCE_DENSITY_LIMIT")
             end = start + (end - start) / 2
         records = self.terminal.read(start, end)
-        bodies = batches(config["identity"], records, start.isoformat(), end.isoformat(), sync_id)
+        clock = self.server_clock(self.now(), skew) if measure else None
+        bodies = batches(
+            config["identity"], records, start.isoformat(), end.isoformat(), sync_id, clock
+        )
         db.capture(str(uuid.uuid4()), bodies, cursor_key, end.isoformat())
         with db.db:
+            if measure:
+                retry = CLOCK_EVERY if clock is not None else CLOCK_RETRY
+                db.put("clock_after", now.timestamp() + retry)
             db.put("last_capture", now.timestamp() if end >= limit else 0)
             if cursor_key == "replay_cursor" and end >= limit:
                 db.put("replay_end", None)

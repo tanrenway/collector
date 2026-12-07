@@ -121,6 +121,7 @@ class AccountSync:
             }
             self.store.save("v3_lease_request", pending)
         started = self.monotonic()
+        sent = self.clock()
         try:
             response = self.api().call(self.prefix + "/lease", pending)
         except Exception as exc:
@@ -134,6 +135,8 @@ class AccountSync:
         # A replayed renewal/acquire receipt is HISTORICAL. A lost ACK always requires a fresh
         # request before capture. Mark it consumed before any next request; restart stays Unknown.
         self.store.save("v3_lease_request", None)
+        if not replayed:
+            self.note_skew(response.get("server_time"), sent, self.clock())
         self.epoch = response.get("epoch", self.epoch)
         self.role = "unknown" if replayed and response["role"] == "active" else response["role"]
         ttl = 0
@@ -145,6 +148,18 @@ class AccountSync:
         self.deadline = started + max(0, min(ttl, 120) - 10)
         self.renew_at = started + 30
         return response
+
+    def note_skew(self, server_time, sent, received):
+        """This PC's clock error against Tanrenway's (K61): the server time of a fresh lease answer
+        minus the middle of the request on the PC clock. The Bridge's broker-clock measurement is
+        corrected by it; a wrong PC clock must never shift the trader's journal times."""
+        try:
+            server = datetime.fromisoformat(server_time).timestamp()
+        except (TypeError, ValueError):
+            return
+        if received < sent or received - sent > 10:  # a slow answer cannot place the server time
+            return
+        self.store.save("clock_skew", {"seconds": server - (sent + received) / 2, "at": received})
 
     def refresh(self):
         # Two requests after restart/uncertain delivery: first resolves persisted ACK, second
